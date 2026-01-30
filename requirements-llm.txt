@@ -1,0 +1,11 @@
+# Опционально, если используете внешние API вместо Ollama
+# (по умолчанию проект работает бесплатно локально через Ollama)
+
+# GigaChat Python SDK latest is 0.2.0 (Jan 2026), поэтому:
+gigachat>=0.2.0
+
+# Mistral — если используете их API (нужен ключ)
+mistralai>=1.11.1
+
+# Qwen (DashScope / Alibaba Cloud) — клиент реализован через httpx (OpenAI-compatible),
+# отдельный пакет не обязателен.

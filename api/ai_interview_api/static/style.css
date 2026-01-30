@@ -1,0 +1,5 @@
+body { font-family: sans-serif; max-width: 980px; margin: 24px auto; }
+input, textarea, select { margin: 4px 0; padding: 6px; width: 520px; }
+button { padding: 6px 12px; margin: 6px 0; }
+pre { background: #f4f4f4; padding: 12px; border-radius: 8px; overflow-x: auto; }
+#qbox { background: #eef; padding: 12px; border-radius: 8px; margin: 10px 0; }

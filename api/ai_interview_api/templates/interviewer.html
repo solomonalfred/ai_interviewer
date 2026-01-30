@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <title>Кабинет интервьюера</title>
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+  <h1>Кабинет интервьюера</h1>
+
+  <section id="login">
+    <h2>Логин</h2>
+    <p>По умолчанию: <b>admin/admin</b></p>
+    <input id="u" placeholder="username" value="admin"/>
+    <input id="p" placeholder="password" type="password" value="admin"/>
+    <button onclick="login()">Войти</button>
+    <div id="login_status"></div>
+  </section>
+
+  <section id="dashboard" style="display:none;">
+    <h2>1) Создать кандидата</h2>
+    <input id="cand_u" placeholder="candidate username"/>
+    <input id="cand_p" placeholder="candidate password" type="password"/>
+    <button onclick="createCandidate()">Создать</button>
+    <div id="cand_status"></div>
+
+    <h2>2) Создать интервью</h2>
+    <input id="cand_id" placeholder="candidate_user_id"/>
+    <input id="participant_name" placeholder="имя кандидата" value="Кандидат"/>
+    <input id="position" placeholder="позиция" value="Backend Developer"/>
+    <select id="grade">
+      <option>Junior</option>
+      <option>Middle</option>
+      <option>Senior</option>
+    </select>
+    <input id="experience" placeholder="опыт (кратко)" value=""/>
+    <input id="max_questions" placeholder="макс. вопросов (по умолчанию 10)" value="10"/>
+    <label><input id="allow_code" type="checkbox" checked/> Разрешить вопросы по коду</label>
+    <select id="provider">
+      <option value="">(из .env)</option>
+      <option value="ollama">ollama</option>
+      <option value="gigachat">gigachat</option>
+      <option value="mistral">mistral</option>
+      <option value="qwen">qwen</option>    </select>
+    <button onclick="createInterview()">Создать интервью</button>
+    <div id="interview_status"></div>
+
+    <h2>3) Список интервью</h2>
+    <button onclick="loadInterviews()">Обновить</button>
+    <pre id="interviews"></pre>
+  </section>
+
+<script src="/static/interviewer.js"></script>
+</body>
+</html>

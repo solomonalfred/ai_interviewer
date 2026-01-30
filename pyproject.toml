@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "multi-agent-interview-coach-v2"
+version = "0.2.0"
+description = "SDK + CLI + REST API + HTML/JS for Multi-Agent Interview Coach (RU)"
+requires-python = ">=3.10"
+readme = "README.md"
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["sdk", "cli", "api"]
+include = ["interview_coach_sdk*", "interview_coach_cli*", "interview_coach_api*"]

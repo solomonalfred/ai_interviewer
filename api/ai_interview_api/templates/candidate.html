@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <title>Кабинет кандидата</title>
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+  <h1>Кабинет кандидата</h1>
+
+  <section id="login">
+    <h2>Логин</h2>
+    <input id="u" placeholder="username"/>
+    <input id="p" placeholder="password" type="password"/>
+    <button onclick="login()">Войти</button>
+    <div id="login_status"></div>
+  </section>
+
+  <section id="main" style="display:none;">
+    <h2>Мои интервью</h2>
+    <button onclick="loadMy()">Обновить</button>
+    <pre id="my"></pre>
+
+    <h2>Прохождение интервью</h2>
+    <input id="iid" placeholder="interview_id"/>
+    <button onclick="openInterview()">Открыть</button>
+    <div id="qbox"></div>
+
+    <textarea id="answer" rows="4" cols="80" placeholder="Введите ответ..."></textarea><br/>
+    <button onclick="sendAnswer()">Отправить</button>
+    <button onclick="stop()">Стоп</button>
+
+    <pre id="feed"></pre>
+  </section>
+
+<script src="/static/candidate.js"></script>
+</body>
+</html>
