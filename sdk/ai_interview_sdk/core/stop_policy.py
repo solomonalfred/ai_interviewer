@@ -5,11 +5,17 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class StopPolicy:
     max_questions: int = 10
-    incorrect_streak_limit: int = 3
-    off_topic_or_hallucination_limit: int = 2
-    incorrect_quality_threshold: int = 2  # answer_quality <= 2 => ошибка
+    incorrect_streak_limit: int = 7
+    off_topic_or_hallucination_limit: int = 7
+    incorrect_quality_threshold: int = 7
 
-def should_stop(*, turn_id: int, policy: StopPolicy, incorrect_streak: int, offtopic_count: int, hallucination_count: int, user_stop: bool) -> tuple[bool, str]:
+def should_stop(*,
+                turn_id: int,
+                policy: StopPolicy,
+                incorrect_streak: int,
+                offtopic_count: int,
+                hallucination_count: int,
+                user_stop: bool) -> tuple[bool, str]:
     if user_stop:
         return True, "user_stop"
     if turn_id >= policy.max_questions:

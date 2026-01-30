@@ -39,7 +39,6 @@ class InterviewEngine:
         state.setdefault("asked_questions", []).append(q.text)
         state["observer_notes"] = "Старт: первый вопрос."
         state["interviewer_plan"] = f"Задать: {q.text}"
-
         return self._interviewer_step(state)
 
     def step(self, state: InterviewState) -> InterviewState:
@@ -134,5 +133,5 @@ class InterviewEngine:
             state["end_reason"] = None
         return state
 
-    def final_feedback(self, state: InterviewState) -> tuple[str, str]:
+    def final_feedback(self, state: InterviewState) -> tuple[str, str, dict[str, Any]]:
         return self.evaluator.evaluate(state)

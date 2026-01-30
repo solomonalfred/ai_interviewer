@@ -1,7 +1,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
 import json
-from typing import Any, Tuple
+from typing import Any, Tuple, Dict, List
 
 from sdk.ai_interview_sdk.llm.base import LLMClient
 from sdk.ai_interview_sdk.core.state import InterviewState
@@ -29,6 +29,21 @@ def _extract_json(text: str) -> dict[str, Any] | None:
             return None
     return None
 
+def _as_str_list(x: Any, max_items: int = 20) -> list[str]:
+    if not x:
+        return []
+    if isinstance(x, list):
+        out = []
+        for it in x[:max_items]:
+            s = str(it).strip()
+            if s:
+                out.append(s)
+        return out
+    s = str(x).strip()
+    if not s:
+        return []
+    parts = [p.strip(" •-\t") for p in s.splitlines()]
+    return [p for p in parts if p][:max_items]
 
 @dataclass
 class EvaluatorAgent:
@@ -36,7 +51,7 @@ class EvaluatorAgent:
     model: str
     system_prompt: str
 
-    def evaluate(self, state: InterviewState) -> Tuple[str, str]:
+    def evaluate(self, state: InterviewState) -> Tuple[str, str, Dict[str, Any]]:
         profile = state["profile"]
         turns = state.get("turns", [])
         confirmed = state.get("confirmed_skills", [])
@@ -60,13 +75,19 @@ class EvaluatorAgent:
             system=self.system_prompt,
             messages=[{"role":"user","content":prompt}],
             temperature=0.2,
-            max_tokens=1600,
+            max_tokens=1700,
         )
         raw = resp.text.strip()
         obj = _extract_json(raw)
+        extras: Dict[str, Any] = {
+            "what_to_improve": [],
+            "recommended_resources": [],
+        }
         if obj:
             final_report = str(obj.get("final_report") or "").strip()
             reasoning = str(obj.get("evaluator_reasoning") or "").strip()
+            extras["what_to_improve"] = _as_str_list(obj.get("what_to_improve"), max_items=20)
+            extras["recommended_resources"] = _as_str_list(obj.get("recommended_resources"), max_items=20)
             if final_report:
-                return final_report, reasoning
-        return raw, ""
+                return final_report, reasoning, extras
+        return raw, "", extras

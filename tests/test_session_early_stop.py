@@ -32,10 +32,7 @@ def test_early_stop_three_incorrect():
     eng = _engine()
     sp = StopPolicy(max_questions=10)
     sess = InterviewSession(engine=eng,
-                            profile={"participant_name":"t",
-                                     "position":"x",
-                                     "grade_target":"Junior",
-                                     "experience":""},
+                            profile={"participant_name":"t","position":"x","grade_target":"Junior","experience":""},
                             stop_policy=sp)
     _ = sess.start()
     for _ in range(3):
@@ -47,10 +44,8 @@ def test_early_stop_three_incorrect():
 def test_early_stop_offtopic_hallucination_two():
     eng = _engine()
     sp = StopPolicy(max_questions=10)
-    sess = InterviewSession(engine=eng, profile={"participant_name":"t",
-                                                 "position":"x",
-                                                 "grade_target":"Junior",
-                                                 "experience":""},
+    sess = InterviewSession(engine=eng,
+                            profile={"participant_name":"t","position":"x","grade_target":"Junior","experience":""},
                             stop_policy=sp)
     _ = sess.start()
     res1 = sess.answer("бред")

@@ -4,8 +4,9 @@ from sdk.ai_interview_sdk.llm.base import LLMResponse, Message
 
 
 class QwenClient:
-
-    def __init__(self, api_key: str, base_url: str):
+    def __init__(self,
+                 api_key: str,
+                 base_url: str):
         if not api_key:
             raise RuntimeError("QWEN_API_KEY (или DASHSCOPE_API_KEY) не задан")
         self.api_key = api_key
@@ -20,8 +21,11 @@ class QwenClient:
              max_tokens: int = 1024) -> LLMResponse:
         payload_msgs = []
         if system:
-            payload_msgs.append({"role": "system", "content": system})
-        payload_msgs.extend([{"role": m["role"], "content": m["content"]} for m in messages])
+            payload_msgs.append({"role": "system",
+                                 "content": system})
+        payload_msgs.extend([{"role": m["role"],
+                              "content": m["content"]} for m in messages])
+
         payload = {
             "model": model,
             "messages": payload_msgs,
@@ -34,7 +38,9 @@ class QwenClient:
             "Content-Type": "application/json",
         }
         with httpx.Client(timeout=60) as client:
-            r = client.post(f"{self.base_url}/chat/completions", json=payload, headers=headers)
+            r = client.post(f"{self.base_url}/chat/completions",
+                            json=payload,
+                            headers=headers)
             r.raise_for_status()
             j = r.json()
         text = ""

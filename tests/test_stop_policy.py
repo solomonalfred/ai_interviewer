@@ -11,8 +11,7 @@ def test_stop_by_max_questions():
     assert ended and reason == "max_questions_reached"
 
 def test_stop_by_incorrect_streak():
-    pol = StopPolicy(max_questions=10,
-                     incorrect_streak_limit=3)
+    pol = StopPolicy(max_questions=10, incorrect_streak_limit=3)
     ended, reason = should_stop(turn_id=2,
                                 policy=pol,
                                 incorrect_streak=3,
@@ -22,15 +21,14 @@ def test_stop_by_incorrect_streak():
     assert ended and reason == "too_many_incorrect_answers"
 
 def test_stop_by_offtopic_or_hallucination_cases():
-    pol = StopPolicy(max_questions=10,
-                     off_topic_or_hallucination_limit=2)
+    pol = StopPolicy(max_questions=10, off_topic_or_hallucination_limit=2)
     ended1, _ = should_stop(turn_id=2,
                             policy=pol,
                             incorrect_streak=0,
                             offtopic_count=1,
                             hallucination_count=1,
                             user_stop=False)
-    assert not ended1
+    assert not ended1  # 1 случай, даже если отмечены оба флага
     ended2, reason2 = should_stop(turn_id=2,
                                   policy=pol,
                                   incorrect_streak=0,

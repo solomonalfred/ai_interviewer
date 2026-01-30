@@ -6,6 +6,7 @@
   <link rel="stylesheet" href="/static/style.css"/>
 </head>
 <body>
+  <div id="loading" class="loading hidden"><div class="spinner"></div><span id="loading_text">Загрузка...</span></div>
   <h1>Кабинет интервьюера</h1>
 
   <section id="login">
@@ -42,6 +43,13 @@
       <option value="gigachat">gigachat</option>
       <option value="mistral">mistral</option>
       <option value="qwen">qwen</option>    </select>
+    <h3>Модели (опционально)</h3>
+<p class="hint">Если оставить пустым, будет использовано значение из <code>.env</code> для выбранного провайдера.</p>
+<input id="model_interviewer" placeholder="interviewer model (например mistral-large-latest)"/>
+<input id="model_observer" placeholder="observer model"/>
+<input id="model_evaluator" placeholder="evaluator model"/>
+<button onclick="showDefaultModels()">Показать модели по умолчанию</button>
+<pre id="models_default"></pre>
     <button onclick="createInterview()">Создать интервью</button>
     <div id="interview_status"></div>
 

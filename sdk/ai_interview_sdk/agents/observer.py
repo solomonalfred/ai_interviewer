@@ -1,7 +1,6 @@
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
-
 from sdk.ai_interview_sdk.llm.base import LLMClient
 from sdk.ai_interview_sdk.core.state import InterviewState
 from sdk.ai_interview_sdk.core.json_utils import extract_json
@@ -17,8 +16,7 @@ class ObserverAgent:
                 state: InterviewState,
                 *,
                 last_question: str,
-                user_answer: str
-                ) -> dict[str, Any]:
+                user_answer: str) -> dict[str, Any]:
         profile = state["profile"]
         payload = (
             f"Профиль: позиция={profile['position']}, уровень={profile['grade_target']}, опыт={profile['experience']}\n"
@@ -36,9 +34,8 @@ class ObserverAgent:
         except Exception:
             retry = self.llm.chat(model=self.model,
                                   system=self.system_prompt,
-                                  messages=[{"role":"user",
-                                             "content":payload},
-                                            {"role":"user",
-                                             "content":"Выведи строго JSON."}],
-                                  temperature=0.0, max_tokens=750)
+                                  messages=[{"role":"user","content":payload},
+                                            {"role":"user","content":"Выведи строго JSON."}],
+                                  temperature=0.0,
+                                  max_tokens=750)
             return extract_json(retry.text)

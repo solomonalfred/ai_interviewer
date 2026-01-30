@@ -44,7 +44,8 @@ def init_db() -> None:
 def ensure_default_admin() -> None:
     con = sqlite3.connect(DB_PATH)
     cur = con.cursor()
-    cur.execute("SELECT id FROM users WHERE username=?", ("admin",))
+    cur.execute("SELECT id FROM users WHERE username=?",
+                ("admin",))
     row = cur.fetchone()
     if not row:
         cur.execute("INSERT INTO users(username,password_hash,role) VALUES(?,?,?)",
@@ -65,8 +66,7 @@ def create_user(username: str, password: str, role: str) -> int:
 def verify_user(username: str, password: str) -> tuple[int, str] | None:
     con = sqlite3.connect(DB_PATH)
     cur = con.cursor()
-    cur.execute("SELECT id,password_hash,role FROM users WHERE username=?",
-                (username,))
+    cur.execute("SELECT id,password_hash,role FROM users WHERE username=?", (username,))
     row = cur.fetchone()
     con.close()
     if not row:
@@ -105,8 +105,7 @@ def create_interview(candidate_user_id: int, profile: dict, state: dict) -> int:
         "VALUES(?,?,?,?,datetime('now'),datetime('now'))",
         (candidate_user_id,
          json.dumps(profile, ensure_ascii=False),
-         json.dumps(state, ensure_ascii=False),
-         "active"),
+         json.dumps(state, ensure_ascii=False), "active"),
     )
     con.commit()
     iid = cur.lastrowid
@@ -133,7 +132,8 @@ def get_interview(iid: int) -> dict | None:
 def list_interviews() -> list[dict]:
     con = sqlite3.connect(DB_PATH)
     cur = con.cursor()
-    cur.execute("SELECT id,candidate_user_id,status,created_at,updated_at FROM interviews ORDER BY id DESC LIMIT 200")
+    cur.execute("SELECT id,candidate_user_id,status,created_at,updated_at "
+                "FROM interviews ORDER BY id DESC LIMIT 200")
     rows = cur.fetchall()
     con.close()
     return [{"id": int(r[0]),

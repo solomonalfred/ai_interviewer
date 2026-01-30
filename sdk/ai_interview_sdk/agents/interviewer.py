@@ -1,6 +1,5 @@
 from __future__ import annotations
 from dataclasses import dataclass
-
 from sdk.ai_interview_sdk.llm.base import LLMClient
 from sdk.ai_interview_sdk.core.state import InterviewState
 
@@ -22,6 +21,12 @@ class InterviewerAgent:
             f"План: {interviewer_plan}\n"
         )
         msgs = state.get("messages", [])[-8:]
-        messages = [{"role": "user", "content": ctx}] + msgs + [{"role":"user","content":"Сформулируй следующее сообщение кандидату."}]
-        resp = self.llm.chat(model=self.model, system=self.system_prompt, messages=messages, temperature=0.2, max_tokens=380)
+        messages = ([{"role": "user", "content": ctx}] +
+                    msgs +
+                    [{"role":"user","content":"Сформулируй следующее сообщение кандидату."}])
+        resp = self.llm.chat(model=self.model,
+                             system=self.system_prompt,
+                             messages=messages,
+                             temperature=0.2,
+                             max_tokens=380)
         return resp.text.strip()

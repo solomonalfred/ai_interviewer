@@ -18,8 +18,13 @@ class OllamaClient:
         payload_msgs = []
         if system:
             payload_msgs.append({"role":"system","content":system})
-        payload_msgs.extend([{"role": m["role"], "content": m["content"]} for m in messages])
-        payload = {"model": model, "messages": payload_msgs, "stream": False, "options": {"temperature": temperature}}
+        payload_msgs.extend([{"role": m["role"],
+                              "content": m["content"]} for m in messages])
+
+        payload = {"model": model,
+                   "messages": payload_msgs,
+                   "stream": False,
+                   "options": {"temperature": temperature}}
         with httpx.Client(timeout=60) as client:
             r = client.post(f"{self.base_url}/api/chat", json=payload)
             r.raise_for_status()

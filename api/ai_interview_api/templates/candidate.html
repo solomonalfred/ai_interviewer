@@ -6,6 +6,7 @@
   <link rel="stylesheet" href="/static/style.css"/>
 </head>
 <body>
+  <div id="loading" class="loading hidden"><div class="spinner"></div><span id="loading_text">Загрузка...</span></div>
   <h1>Кабинет кандидата</h1>
 
   <section id="login">
@@ -19,6 +20,7 @@
   <section id="main" style="display:none;">
     <h2>Мои интервью</h2>
     <button onclick="loadMy()">Обновить</button>
+    <div id="my_list"></div>
     <pre id="my"></pre>
 
     <h2>Прохождение интервью</h2>

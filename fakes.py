@@ -5,24 +5,24 @@ import json
 
 import sys
 from pathlib import Path as _Path
-from sdk.ai_interview_sdk.llm.base import LLMResponse, Message
 
 
 _sdk = (_Path(__file__).resolve().parent / "sdk").as_posix()
 if _sdk not in sys.path:
     sys.path.insert(0, _sdk)
 
+from sdk.ai_interview_sdk.llm.base import LLMResponse, Message
+
 
 @dataclass
 class FakeLLM:
-    def chat(self,
-             *,
+
+    def chat(self, *,
              model: str,
              system: str | None,
              messages: list[Message],
              temperature: float = 0.2,
-             max_tokens: int = 1024
-             ) -> LLMResponse:
+             max_tokens: int = 1024) -> LLMResponse:
         sys = (system or "").lower()
         last = (messages[-1]["content"] if messages else "").lower()
         if "строго json" in sys or "выведите строго json" in sys:

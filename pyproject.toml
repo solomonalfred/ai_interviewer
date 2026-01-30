@@ -12,4 +12,4 @@ dependencies = []
 
 [tool.setuptools.packages.find]
 where = ["sdk", "cli", "api"]
-include = ["interview_coach_sdk*", "interview_coach_cli*", "interview_coach_api*"]
+include = ["ai_interview_sdk*", "ai_interview_cli*", "ai_interview_api*"]

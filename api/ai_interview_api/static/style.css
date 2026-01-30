@@ -3,3 +3,12 @@ input, textarea, select { margin: 4px 0; padding: 6px; width: 520px; }
 button { padding: 6px 12px; margin: 6px 0; }
 pre { background: #f4f4f4; padding: 12px; border-radius: 8px; overflow-x: auto; }
 #qbox { background: #eef; padding: 12px; border-radius: 8px; margin: 10px 0; }
+
+
+.loading { position: fixed; top: 12px; right: 12px; background: #111; color: #fff; padding: 10px 12px; border-radius: 10px; display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.2); z-index: 9999; }
+.loading.hidden { display: none; }
+.spinner { width: 18px; height: 18px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.35); border-top-color: #fff; animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.hint { color: #444; font-size: 0.95em; margin-top: 0; }
+ul { padding-left: 18px; }
+li { margin: 6px 0; }

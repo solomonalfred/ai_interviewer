@@ -1,143 +1,308 @@
-# Multi-Agent Interview Coach v2 (SDK + CLI + REST API + HTML/JS + Voice CLI)
+# ai_interviewer
 
-## Кратко о проекте
-Проект реализует «многоагентного» интервьюера:
-- **Interviewer** задаёт вопросы (по банку + по плану).
-- **Observer** оценивает качество ответа и сигнализирует про ошибки/оффтоп.
-- **Evaluator** формирует итоговый отчёт. В лог дополнительно сохраняются его краткие «рассуждения» (обобщённые основания вердикта).
+Система для проведения и оценки технических интервью на русском языке в формате:
+- интерфейс командной строки (Command Line Interface, CLI)
+- веб-интерфейс пользователя (User Interface, UI) через REST API (Representational State Transfer Application Programming Interface, REST API)
 
-## Что реализовано по требованиям
-1) **SDK отделён от CLI**: ядро в `sdk/interview_coach_sdk`, интерфейсы в `cli/` и `api/`.
-2) **REST API + HTML/JS интерфейс**:
-   - `http://127.0.0.1:8000/` — кабинет интервьюера (логин `admin` / пароль `admin`)
-   - `http://127.0.0.1:8000/candidate.html` — кабинет кандидата
-3) **Лимит вопросов**: если не указано — **до 10** (по умолчанию `max_questions=10`).
-4) **Раннее завершение**:
-   - 3 неверных ответа подряд → `too_many_incorrect_answers`
-   - 2+ случаев оффтоп/«бред» → `too_much_offtopic_or_hallucination`
-   - команда `стоп` → `user_stop`
-5) **Начало с простых вопросов**: первое задание всегда выбирается строго из сложности `difficulty=1`.
-6) **Банк вопросов**: 30+ на каждый уровень сложности (1..5) + `code_fix` вопросы (только текстовый режим).
-7) **Логи**: путь к логам CLI задаётся через `.env` (переменная `INTERVIEW_LOG_PATH`).
-8) **Тесты**: SDK early-stop + базовые smoke-тесты API.
+Проект поддерживает несколько поставщиков больших языковых моделей (Large Language Model, LLM) и позволяет:
+- администратору (интервьюеру) создавать кандидатов и назначать им интервью
+- кандидату проходить назначенные интервью и получать итоговый разбор с рекомендациями «что подтянуть»
+- сохранять подробные логи (включая рассуждения оценщика)
 
 ---
 
-## 1) Установка
-```bash
-python -m venv .venv
-# Linux/macOS:
-source .venv/bin/activate
-# Windows:
-# .venv\Scripts\activate
+## Технические требования
 
+- Операционная система: **Windows 11**
+- Python: **3.11 и выше**
+- Оперативная память: **не менее 10 ГБ**
+- Доступ в Интернет: требуется для облачных провайдеров (Mistral, GigaChat, Qwen). Для Ollama — опционально (только для загрузки моделей).
+
+---
+
+## Установка
+
+### 1) Клонирование репозитория
+
+```powershell
+git clone https://github.com/solomonalfred/ai_interviewer.git
+cd ai_interviewer
+```
+
+### 2) Создание виртуального окружения (Python 3.11+)
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\activate
+python -V
+```
+
+Убедитесь, что версия Python **3.11+**.
+
+### 3) Установка зависимостей
+
+```powershell
 pip install -U pip
 pip install -r requirements.txt
 ```
 
-Скопируйте `.env.example` → `.env` и настройте нужный провайдер.
-
 ---
 
-## 2) Провайдеры LLM
-Поддерживаются:
-- `ollama` (по умолчанию, локально и бесплатно)
-- `mistral` (нужен `MISTRAL_API_KEY`)
-- `gigachat` (нужны `GIGACHAT_CREDENTIALS`, опционально scope)
-- `qwen` (DashScope / Model Studio, нужен `QWEN_API_KEY` или `DASHSCOPE_API_KEY`)
+## Конфигурация (.env)
 
-Переключение:
-- в `.env`: `INTERVIEW_PROVIDER=ollama|mistral|gigachat|qwen`
-- или в CLI: `--provider ...`
-- или в API: поле `provider` при создании интервью
+В корне проекта создайте файл `.env` (или скопируйте шаблон, если он присутствует, например `.env.example` → `.env`) и заполните параметры.
 
----
+Минимальный пример:
 
-## 3) Логи CLI (через .env)
-В `.env` задайте шаблон:
 ```env
-INTERVIEW_LOG_PATH=./logs/{date}_{name}.json
-```
-Плейсхолдеры:
-- `{date}` → `YYYYMMDD_HHMMSS`
-- `{name}` → имя кандидата (приводится к безопасному виду)
+# Выбор провайдера: mistral | gigachat | qwen | ollama
+INTERVIEW_PROVIDER=mistral
 
----
+# Путь к файлу логов (поддерживает шаблоны {date} и {name})
+INTERVIEW_LOG_PATH=.\logs\{date}_{name}.json
 
-## 4) Ollama (локально, бесплатно)
-1) Установите Ollama
-2) Скачайте модель:
-```bash
-ollama pull llama3.1
-```
-3) Проверьте доступность сервера:
-```bash
-curl http://localhost:11434/api/tags
-```
+# Mistral
+MISTRAL_API_KEY=***секрет***
 
-### Как «завершить работу» Ollama
-- Если Ollama запущен в текущем терминале: `Ctrl+C`.
-- Если Ollama запущен как фоновый процесс/приложение: завершите процесс `ollama` (например, через Диспетчер задач).
+INTERVIEWER_MODEL_MISTRAL=mistral-large-latest
+OBSERVER_MODEL_MISTRAL=mistral-large-latest
+EVALUATOR_MODEL_MISTRAL=mistral-large-latest
 
----
+# GigaChat
+GIGACHAT_CREDENTIALS=***base64(client_id:client_secret)***
+GIGACHAT_SCOPE=GIGACHAT_API_PERS
+GIGACHAT_VERIFY_SSL_CERTS=false
 
-## 5) Qwen (DashScope / Model Studio)
-В `.env`:
-```env
-INTERVIEW_PROVIDER=qwen
-QWEN_API_KEY=...   # или DASHSCOPE_API_KEY=...
+INTERVIEWER_MODEL_GIGACHAT=GigaChat
+OBSERVER_MODEL_GIGACHAT=GigaChat
+EVALUATOR_MODEL_GIGACHAT=GigaChat
+
+# Qwen (OpenAI-compatible endpoint)
+QWEN_API_KEY=***секрет***
 QWEN_BASE_URL=https://dashscope-intl.aliyuncs.com/compatible-mode/v1
+
 INTERVIEWER_MODEL_QWEN=qwen-plus
 OBSERVER_MODEL_QWEN=qwen-plus
 EVALUATOR_MODEL_QWEN=qwen-plus
+
+# Ollama (локально)
+OLLAMA_BASE_URL=http://localhost:11434
+
+INTERVIEWER_MODEL_OLLAMA=llama3.1
+OBSERVER_MODEL_OLLAMA=llama3.1
+EVALUATOR_MODEL_OLLAMA=llama3.1
 ```
 
 ---
 
-## 6) Запуск API + UI
-```bash
-python -m ai_interview_api.app
-```
+## Поддерживаемые провайдеры и наименования моделей
+
+Ниже перечислены типовые значения, которые используются в `.env`:
+
+### 1) Mistral
+- `INTERVIEW_PROVIDER=mistral`
+- Примеры моделей:
+  - `mistral-large-latest`
+  - `mistral-medium-latest` (если используется)
+
+### 2) GigaChat
+- `INTERVIEW_PROVIDER=gigachat`
+- Примеры моделей:
+  - `GigaChat`
+
+### 3) Qwen
+- `INTERVIEW_PROVIDER=qwen`
+- Примеры моделей:
+  - `qwen-plus`
+  - `qwen-turbo` (если используется)
+
+### 4) Ollama
+- `INTERVIEW_PROVIDER=ollama`
+- Примеры моделей:
+  - `llama3.1`
+  - любые доступные в Ollama, указанные в переменных `*_MODEL_OLLAMA`
 
 ---
 
-## 7) Запуск CLI (текст)
-### Linux/macOS
-```bash
-PYTHONPATH=./sdk:./cli python -m ai_interview_cli.main --name "Алекс" --position "Backend Developer" --grade Junior --experience "Django, SQL"
-```
+## Запуск CLI
 
-### Windows (PowerShell)
+### Базовый запуск
+
 ```powershell
 $env:PYTHONPATH=".\sdk;.\cli"
-python -m interview_coach_cli.main --name "Алекс" --position "Backend Developer"
+python -m cli.ai_interview_cli.main `
+  --name "Алекс" `
+  --position "Backend Developer" `
+  --grade "Senior / Team Lead" `
+  --experience "Более 7 лет, эксперт. Уверенный в себе, требовательный"
 ```
+
+### Дополнительные параметры запуска CLI
+
+Полный список доступных параметров:
+
+```powershell
+$env:PYTHONPATH=".\sdk;.\cli"
+python -m cli.ai_interview_cli.main -h
+```
+
+Типовые параметры (могут отличаться в зависимости от версии проекта):
+- `--provider` — переопределить провайдера (mistral / gigachat / qwen / ollama)
+- `--max-questions` — максимальное количество вопросов (если не указано, по умолчанию **10**)
+- `--log` — путь к лог-файлу (если не указано, используется `INTERVIEW_LOG_PATH`)
+- `--no-code` — отключить вопросы с примером кода (только текстовые вопросы)
 
 ---
 
-## 8) Голосовой режим CLI (опционально)
-Установите дополнительные зависимости:
-```bash
-pip install vosk sounddevice numpy
+## Запуск REST API и UI
+
+### 1) Запуск сервера
+
+```powershell
+$env:PYTHONPATH=".\sdk;.\api"
+uvicorn api.ai_interview_api.app:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-Скачайте модель Vosk (ru) и укажите путь:
-- `--vosk-model /path/to/vosk-model-ru`
-или в `.env`: `VOSK_MODEL_PATH=/path/to/vosk-model-ru`
+### 2) Ссылки
 
-Запуск:
-```bash
-python -m ai_interview_cli.main --name "Алекс" --position "Backend Developer" --voice --vosk-model /path/to/vosk-model-ru
-```
+- UI кабинета интервьюера:  
+  `http://127.0.0.1:8000/`
+- UI кабинета кандидата:  
+  `http://127.0.0.1:8000/candidate.html`
+- Документация API (Swagger UI):  
+  `http://127.0.0.1:8000/docs`
 
 ---
 
-## 9) Тесты
-```bash
-pytest -q
-```
+## Что делать в UI
+
+### Кабинет интервьюера (админ)
+
+1) Откройте `http://127.0.0.1:8000/`
+2) Авторизуйтесь (если в проекте задан логин/пароль по умолчанию — используйте значения из README/конфига проекта)
+3) Создайте кандидата:
+   - задайте `username` и `password`
+4) Создайте интервью:
+   - выберите кандидата
+   - задайте параметры (позиция, уровень, максимальное число вопросов; если не указано — **10**)
+   - выберите провайдера (mistral / gigachat / qwen / ollama)
+   - выберите модели (interviewer / observer / evaluator), либо оставьте значения по умолчанию из `.env`
+5) Убедитесь, что интервью появилось в списке и имеет `interview_id`
+
+### Кабинет кандидата
+
+1) Откройте `http://127.0.0.1:8000/candidate.html`
+2) Введите учетные данные кандидата
+3) Загрузите список интервью (должны появиться назначения)
+4) Укажите (или выберите) `interview_id`
+5) Проходите вопросы последовательно, отправляя ответы
+
+#### Индикатор загрузки
+При запросе следующего вопроса и при отправке ответа в UI отображается индикатор прогрузки (loading). Это штатное поведение, отражающее выполнение запросов к серверу и обработку ответа моделью.
+
+#### Завершение интервью
+После завершения UI показывает итог:
+- общий результат
+- блок «что подтянуть»
+- рекомендации (темы/направления для развития)
 
 ---
 
-## 10) Где менять правила остановки
-`sdk/interview_coach_sdk/core/stop_policy.py`
+<details>
+<summary><strong>Ollama (скрытый раздел): установка, PATH, запуск и остановка</strong></summary>
+
+### 1) Откуда скачать
+
+Варианты:
+- официальный сайт (Windows):
+```text
+https://ollama.com/download/windows
+```
+- релизы на GitHub:
+```text
+https://github.com/ollama/ollama/releases
+```
+
+### 2) Установка и добавление в PATH
+
+После установки проверьте, доступна ли команда:
+
+```powershell
+ollama --version
+```
+
+Если PowerShell пишет, что команда не найдена, добавьте папку установки Ollama в `PATH`.
+
+Типичная папка (может отличаться):
+```text
+C:\Users\<USER>\AppData\Local\Programs\Ollama\
+```
+
+Добавление в PATH (для текущей сессии PowerShell):
+```powershell
+$env:PATH = "$env:PATH;C:\Users\<USER>\AppData\Local\Programs\Ollama\"
+ollama --version
+```
+
+Чтобы добавить PATH постоянно, используйте системные настройки Windows:
+- Параметры → Система → О системе → Дополнительные параметры системы → Переменные среды → Path.
+
+### 3) Запуск сервиса Ollama
+
+Вариант A: запустить приложение Ollama (обычно появляется значок в трее).  
+Вариант B: запустить сервер из консоли:
+
+```powershell
+ollama serve
+```
+
+Проверка доступности:
+```powershell
+curl http://localhost:11434/api/tags
+```
+
+### 4) Загрузка модели
+
+Пример:
+```powershell
+ollama pull llama3.1
+```
+
+### 5) Остановка Ollama
+
+Если `ollama serve` запущен в окне терминала:
+- остановка: `Ctrl + C`
+
+Если Ollama работает как приложение:
+- завершите через значок в трее (Quit/Exit) или через Диспетчер задач.
+
+Альтернатива через PowerShell:
+```powershell
+Stop-Process -Name "ollama" -Force
+```
+
+</details>
+
+---
+
+## Примечания по безопасности
+
+- Не публикуйте `.env` и ключи API в репозитории.
+- Для демонстрации используйте `.env.example` без секретов.
+
+---
+
+## Быстрая диагностика типовых ошибок
+
+### 1) `ModuleNotFoundError` при запуске CLI/API
+Проверьте, что выставлен `PYTHONPATH`:
+- CLI: `.\sdk;.\cli`
+- API: `.\sdk;.\api`
+
+### 2) Ошибка `unrecognized arguments` в PowerShell
+Значения с пробелами заключайте в кавычки, например:
+```powershell
+--grade "Senior / Team Lead"
+```
+
+---

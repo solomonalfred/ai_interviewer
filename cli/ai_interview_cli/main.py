@@ -78,7 +78,7 @@ def main():
                                allow_code_questions=not args.no_code)
     console.print(Panel.fit(
         f"Интервью начато. Максимум вопросов: {args.max_questions}.\n"
-        f"Раннее завершение: 3 неверных подряд или 2 оффтоп/некорректные ответы.\n"
+        f"Раннее завершение: 3 неверных подряд или 2 оффтоп/бред.\n"
         f"Остановить: 'стоп'.",
         title="Interview Coach (CLI)"
     ))
@@ -90,7 +90,8 @@ def main():
             if not vosk_path:
                 raise SystemExit("Для voice режима укажи --vosk-model или VOSK_MODEL_PATH")
             console.print("[dim]Говорите ответ... (окончание по тишине)[/dim]")
-            user = record_and_transcribe(VoiceConfig(vosk_model_path=vosk_path, silence_ms=args.silence_ms))
+            user = record_and_transcribe(VoiceConfig(vosk_model_path=vosk_path,
+                                                     silence_ms=args.silence_ms))
             console.print(f"[bold]Кандидат (voice):[/bold] {user}")
         else:
             user = input("Кандидат: ").strip()

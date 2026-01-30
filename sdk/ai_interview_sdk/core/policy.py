@@ -36,10 +36,10 @@ class QuestionBank:
              avoid_questions: list[str],
              preferred_topic: str | None,
              allow_code_questions: bool,
-             strict: bool = False
-             ) -> Question:
-        cand = [q for q in self.questions if
-                (q.difficulty == difficulty if strict else abs(q.difficulty - difficulty) <= 1)]
+             strict: bool = False) -> Question:
+        cand = [q for q in self.questions if (q.difficulty == difficulty
+                                              if strict
+                                              else abs(q.difficulty - difficulty) <= 1)]
         if not allow_code_questions:
             cand = [q for q in cand if q.kind != "code_fix"]
         if preferred_topic:
@@ -56,8 +56,7 @@ class QuestionBank:
             cand = c3
         return random.choice(cand) if cand else random.choice(self.questions)
 
-def update_difficulty(current: int,
-                      answer_quality: int) -> int:
+def update_difficulty(current: int, answer_quality: int) -> int:
     if answer_quality >= 4:
         return min(5, current + 1)
     if answer_quality <= 2:
